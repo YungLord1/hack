@@ -1,0 +1,35 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: hack
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/YungLord1/hack.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: demo
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Service
+    - group: apps
+      kind: Deployment
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hack-nginx
+  namespace: argocd
+spec:
+  project: hack
+  source:
+    repoURL: https://github.com/YungLord1/hack.git
+    targetRevision: main
+    path: ansible/k8s/nginx
+    directory:
+      include: '{configmap.yaml,deployment.yaml,service.yaml}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo
